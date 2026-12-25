@@ -325,6 +325,23 @@ nav .active:after {
   height: 3px;
   background: var(--red);
 }
+.guide { max-width: 980px; margin: 0 auto; padding: 18px 0 56px; }
+.guide-head { padding: 28px 30px 24px; margin-bottom: 18px; border-bottom: 1px solid #ded7e8; }
+.guide-head span { color: #8b5aa1; letter-spacing: .18em; font-size: 12px; }
+.guide-head h1 { margin: 10px 0 8px; font-size: 30px; color: #30263b; }
+.guide-head p { margin: 0; color: #766c80; }
+.guide-section { margin: 16px 0; padding: 20px 24px; background: #fff; border: 1px solid #ece7f0; border-radius: 14px; box-shadow: 0 8px 24px rgba(78,55,95,.05); }
+.guide-section h2 { margin: 0 0 14px; color: #3e2c4b; font-size: 19px; }
+.guide-section p { margin: 9px 0; line-height: 1.85; color: #423b48; }
+.guide-mark { color: #b52d35; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; }
+@media (max-width: 700px) {
+  .guide { padding: 8px 0 34px; }
+  .guide-head { padding: 20px 16px; }
+  .guide-head h1 { font-size: 24px; }
+  .guide-section { padding: 16px; margin: 12px 0; border-radius: 12px; }
+  .guide-section h2 { font-size: 17px; }
+  .guide-section p { font-size: 14px; line-height: 1.8; }
+}
 .accountBtn {
   border-radius: 20px;
   font-size: 14px;
@@ -1220,6 +1237,7 @@ const icon = (i, w = 19) =>
     last: [],
   });
 let reviewMode = false;
+let guideMode = false;
 let S = fresh(),
   mode = 1,
   filter = -1,
@@ -1710,10 +1728,15 @@ function card() {
 let previousView = "";
 function render() {
   if ($("#desk").hidden) return;
+  if (guideMode) {
+    $("nav").innerHTML = btn(icon(0) + "冲刺资料", "guideMode=false;render()", "active") + modes.map((m, i) => btn(icon(i + 1) + m, "go(" + i + ")")).join("");
+    $("main").innerHTML = guideHtml();
+    return;
+  }
   const view = [mode, reviewMode, done, exam.length > 0].join("-");
   $("main").classList.toggle("changing", view !== previousView);
   previousView = view;
-  $("nav").innerHTML = modes
+  $("nav").innerHTML = btn(icon(0) + "冲刺资料", "guideMode=true;render()") + modes
     .map((m, i) =>
       btn(
         icon(i) + m,
@@ -1801,6 +1824,58 @@ function render() {
       : "") +
     "</div>" +
     body;
+}
+function guideHtml() {
+  const section = (title, items) => `<section class="guide-section"><h2>${title}</h2>${items.map(x => `<p>${x}</p>`).join("")}</section>`;
+  const mark = (s) => `<span class="guide-mark">${s}</span>`;
+  return `<div class="guide"><div class="guide-head"><span>三天冲刺</span><h1>初心·使命复习资料</h1><p>真题优先 · 高频考点 · 易错易混 · 最后挖空</p></div>` +
+    section("真题优先 入党流程", [
+      `确定积极分子：${mark("党员推荐、群团组织推优")} → ${mark("党支部委员会会议研究决定")} → ${mark("报上级党委备案")}`,
+      `培养考察：党支部${mark("每半年")}考察一次，列为发展对象须经过${mark("一年以上培养教育和考察")}`,
+      `发展对象：把${mark("政治标准")}放在首位，确定${mark("两名正式党员")}作介绍人，必须${mark("政治审查")}`,
+      `预备期为${mark("一年")}，从支部大会通过预备党员之日算起。党龄从${mark("转为正式党员之日")}算起。`,
+      `预备党员必须面向${mark("党旗")}宣誓，入党誓词首次写入${mark("十二大党章")}`
+    ]) +
+    section("历次代表大会", [
+      `${mark("一大 1921 上海")}：宣告成立，通过《中国共产党纲领》。`,
+      `${mark("二大 1922 上海")}：第一部比较完整党章，第一次提出反帝反封建民主革命纲领。`,
+      `${mark("三大 1923 广州")}：共产党员以个人身份加入国民党。`,
+      `${mark("四大 1925 上海")}：第一次把支部规定为党的基层单位。`,
+      `${mark("五大修正章程 1927")}：第一次明确民主集中制，规定入党年龄18岁以上。`,
+      `${mark("六大 1928 莫斯科")}：强调共产国际领导。`,
+      `${mark("七大 1945 延安")}：确立毛泽东思想指导地位，制定独立自主党章。`,
+      `${mark("十二大 1982")}：首次把入党誓词写入党章。`,
+      `${mark("十三大 1987")}：系统阐述社会主义初级阶段理论。`,
+      `${mark("十四大 1992")}：载入中国特色社会主义道路和一个中心、两个基本点。`,
+      `${mark("十五大 1997")}：邓小平理论写入党章。`,
+      `${mark("十六大 2002")}：三个代表重要思想写入党章。`,
+      `${mark("十八大 2012")}：科学发展观确立为指导思想，提出五位一体。`,
+      `${mark("十九大 2017")}：习近平新时代中国特色社会主义思想写入党章。`
+    ]) +
+    section("重要会议和战争", [
+      `${mark("五四运动 1919")}：巴黎和会外交失败，工人阶级登上政治舞台。`,
+      `${mark("南昌起义 1927年8月1日")}：打响武装反抗国民党反动派第一枪。`,
+      `${mark("八七会议 1927 汉口")}：土地革命和武装反抗总方针，枪杆子里出政权。`,
+      `${mark("遵义会议 1935")}：挽救党、红军和中国革命。`,
+      `${mark("长征")}：第五次反围剿失败后开始，1936年三大主力会师。`,
+      `${mark("三大战役")}：辽沈、淮海、平津。`,
+      `${mark("十一届三中全会 1978")}：作出改革开放决策。`
+    ]) +
+    section("易错易混", [
+      `一大是${mark("成立和党纲")}，二大是${mark("第一部比较完整党章和最低纲领")}。`,
+      `十二大${mark("首次写入入党誓词")}，十四大${mark("载入中国特色社会主义道路和基本路线")}。`,
+      `人民代表大会制度是${mark("根本政治制度")}。民族区域自治、多党合作和政治协商、基层群众自治是${mark("基本政治制度")}。`,
+      `党内最高处分是${mark("开除党籍")}，留党察看不是最高处分。`,
+      `人民政协职能是${mark("政治协商、民主监督、参政议政")}，两大主题是${mark("团结、民主")}。`
+    ]) +
+    section("最后冲刺挖空", [
+      `党的最高理想和最终目标是____。党的根本宗旨是____。`,
+      `党员的党龄从____之日算起，预备党员必须面向____宣誓。`,
+      `发展党员必须把____放在首位，党支部每____考察积极分子。`,
+      `三大战役是____、____、____。`,
+      `科学发展观第一要义是____，核心是____，根本方法是____。`,
+      `新时代党的指导思想是____。`
+    ]) + `</div>`;
 }
 pop.addEventListener("close", () => {
   if (!pop.open) pop.replaceChildren();
